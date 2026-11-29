@@ -1,0 +1,39 @@
+name: Update profile stats
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build stats.svg
+        env:
+          # Jeton en lecture seule, nécessaire pour compter les dépôts privés.
+          GH_TOKEN: ${{ secrets.STATS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo 'Secret STATS_TOKEN manquant'; exit 1; fi
+          # Les journaux sont publics : aucune sortie de l'API n'y est recopiée.
+          if ! gh api graphql -F login="$GITHUB_REPOSITORY_OWNER" -F query=@scripts/stats.graphql > "$RUNNER_TEMP/stats.json" 2>/dev/null; then
+            echo "Échec de la requête GitHub : vérifier STATS_TOKEN"; exit 1
+          fi
+          node scripts/stats.mjs "$RUNNER_TEMP/stats.json" stats.svg
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- stats.svg; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'chore: refresh profile stats' -- stats.svg
+          git push
