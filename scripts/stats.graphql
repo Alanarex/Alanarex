@@ -1,0 +1,15 @@
+query($login: String!) {
+  user(login: $login) {
+    createdAt
+    repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
+      totalCount
+      nodes { isPrivate primaryLanguage { name color } languages(first: 20) { edges { size node { name color } } } }
+    }
+    contributionsCollection {
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { date weekday contributionCount contributionLevel } }
+      }
+    }
+  }
+}
