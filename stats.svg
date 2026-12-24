@@ -519,6 +519,7 @@ text{font-family:'MonoE',ui-monospace,Consolas,monospace;fill:#f5f3f4}
 <rect x="962.4" y="262" width="14" height="18" rx="3" fill="#1d1a1b"/>
 <rect x="962.4" y="284" width="14" height="18" rx="3" fill="#1d1a1b"/>
 <rect x="962.4" y="306" width="14" height="18" rx="3" fill="#1d1a1b"/>
+<rect x="962.4" y="328" width="14" height="18" rx="3" fill="#1d1a1b"/>
 </g>
 <text x="22" y="276" class="small" >Mon</text>
 <text x="22" y="320" class="small" >Wed</text>
